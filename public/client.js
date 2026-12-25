@@ -40,8 +40,11 @@
     btnStartGame: $('btn-start-game'),
     modeChip: $('mode-chip'),
     gameTimer: $('game-timer'),
+    btnFullscreen: $('btn-fullscreen'),
     btnGameExit: $('btn-game-exit'),
     canvas: $('game-canvas'),
+    touchControls: $('touch-controls'),
+    touchDpad: $('touch-dpad'),
     hudPlayers: $('hud-players'),
     duoHint: $('duo-hint'),
     resultOverlay: $('result-overlay'),
@@ -81,8 +84,11 @@
   function showView(name) {
     Object.values(views).forEach((v) => v.classList.remove('active'));
     views[name].classList.add('active');
+    document.body.classList.toggle('is-playing', name === 'game');
     if (name === 'game') {
       renderer.resize();
+    } else if (document.body.classList.contains('is-fullscreen')) {
+      exitFullscreenMode();
     }
   }
 
@@ -572,24 +578,161 @@
   window.addEventListener('keyup', (e) => handleKey(e, false));
   window.addEventListener('blur', resetInputs);
 
-  // Touch buttons
-  document.querySelectorAll('.touch-btn').forEach((btn) => {
-    const dir = btn.dataset.dir;
-    const set = (v) => { p1Input[dir] = v; };
-    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); set(true); });
-    btn.addEventListener('pointerup', () => set(false));
-    btn.addEventListener('pointercancel', () => set(false));
-    btn.addEventListener('pointerleave', () => set(false));
+  // Prevent long-press copy/paste / context menu on game controls & canvas
+  ['contextmenu', 'selectstart'].forEach((evtName) => {
+    if (els.touchControls) {
+      els.touchControls.addEventListener(evtName, (e) => e.preventDefault());
+    }
+    els.canvas.addEventListener(evtName, (e) => e.preventDefault());
   });
+
+  // Detect touch device
+  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    document.body.classList.add('has-touch');
+  }
+
+  // Multi-touch D-pad with slide-across steering (never triggers text selection!)
+  const dpadBtns = Array.from(document.querySelectorAll('.touch-btn'));
+  function setDpadDir(activeDir) {
+    p1Input.up = activeDir === 'up';
+    p1Input.down = activeDir === 'down';
+    p1Input.left = activeDir === 'left';
+    p1Input.right = activeDir === 'right';
+    for (const btn of dpadBtns) {
+      btn.classList.toggle('pressed', btn.dataset.dir === activeDir);
+    }
+  }
+
+  function dirFromPoint(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const btn = el && el.closest ? el.closest('.touch-btn') : null;
+    if (btn && btn.dataset.dir) return btn.dataset.dir;
+    if (!els.touchDpad) return null;
+    const rect = els.touchDpad.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    if (Math.hypot(dx, dy) < 12) return null;
+    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+    return dy > 0 ? 'down' : 'up';
+  }
+
+  let dpadTouchId = null;
+  if (els.touchDpad) {
+    els.touchDpad.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      Audio.ensure();
+      const t = e.changedTouches[0];
+      if (!t) return;
+      dpadTouchId = t.identifier;
+      setDpadDir(dirFromPoint(t.clientX, t.clientY));
+    }, { passive: false });
+
+    els.touchDpad.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === dpadTouchId) {
+          setDpadDir(dirFromPoint(t.clientX, t.clientY));
+          break;
+        }
+      }
+    }, { passive: false });
+
+    const endDpadTouch = (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === dpadTouchId) {
+          dpadTouchId = null;
+          setDpadDir(null);
+          break;
+        }
+      }
+    };
+    els.touchDpad.addEventListener('touchend', endDpadTouch, { passive: false });
+    els.touchDpad.addEventListener('touchcancel', endDpadTouch, { passive: false });
+
+    // Mouse fallback for desktop preview testing
+    dpadBtns.forEach((btn) => {
+      const dir = btn.dataset.dir;
+      btn.addEventListener('mousedown', (e) => { e.preventDefault(); setDpadDir(dir); });
+      btn.addEventListener('mouseup', () => setDpadDir(null));
+      btn.addEventListener('mouseleave', () => setDpadDir(null));
+    });
+  }
+
   const bindTouchAction = (id, key) => {
     const el = $(id);
     if (!el) return;
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); p1Input[key] = true; });
-    el.addEventListener('pointerup', () => { p1Input[key] = false; });
-    el.addEventListener('pointercancel', () => { p1Input[key] = false; });
+    const press = (e) => {
+      e.preventDefault();
+      Audio.ensure();
+      p1Input[key] = true;
+      el.classList.add('pressed');
+    };
+    const release = (e) => {
+      if (e) e.preventDefault();
+      p1Input[key] = false;
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('touchstart', press, { passive: false });
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
+    el.addEventListener('mousedown', press);
+    el.addEventListener('mouseup', release);
+    el.addEventListener('mouseleave', release);
   };
   bindTouchAction('touch-bomb', 'bomb');
   bindTouchAction('touch-needle', 'needle');
+
+  // Landscape Fullscreen Mode (with graceful fallback for iOS Safari)
+  function updateFsButton() {
+    if (!els.btnFullscreen) return;
+    const active = document.body.classList.contains('is-fullscreen');
+    const lbl = els.btnFullscreen.querySelector('.fs-label');
+    if (lbl) lbl.textContent = active ? '退出全螢幕' : '橫向全螢幕';
+  }
+
+  function exitFullscreenMode() {
+    document.body.classList.remove('is-fullscreen');
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    try { screen.orientation?.unlock?.(); } catch {}
+    updateFsButton();
+    renderer.resize();
+  }
+
+  if (els.btnFullscreen) {
+    els.btnFullscreen.addEventListener('click', () => {
+      const entering = !document.body.classList.contains('is-fullscreen');
+      if (entering) {
+        document.body.classList.add('is-fullscreen');
+        const target = document.documentElement;
+        if (target.requestFullscreen) {
+          target.requestFullscreen()
+            .then(() => {
+              try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch {}
+            })
+            .catch(() => {});
+        } else if (target.webkitRequestFullscreen) {
+          try { target.webkitRequestFullscreen(); } catch {}
+        }
+        updateFsButton();
+        setTimeout(() => renderer.resize(), 120);
+      } else {
+        exitFullscreenMode();
+      }
+    });
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('is-fullscreen')) {
+      document.body.classList.remove('is-fullscreen');
+      updateFsButton();
+      renderer.resize();
+    }
+  });
 
   // =========================================================================
   // UI Button Wiring

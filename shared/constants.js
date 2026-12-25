@@ -33,10 +33,10 @@
 
   const ITEM_META = {
     [ITEM.BUBBLE]: { label: '泡泡+', color: '#38bdf8', weight: 32 },
-    [ITEM.POTION]: { label: '藥水+', color: '#22c55e', weight: 32 },
-    [ITEM.SKATE]: { label: '跑鞋+', color: '#f97316', weight: 20 },
+    [ITEM.POTION]: { label: '藥水+', color: '#0ea5e9', weight: 32 },
+    [ITEM.SKATE]: { label: '溜冰鞋+', color: '#ef4444', weight: 20 },
     [ITEM.NEEDLE]: { label: '針', color: '#eab308', weight: 10 },
-    [ITEM.SUPER_POTION]: { label: '超級藥水', color: '#ef4444', weight: 6 },
+    [ITEM.SUPER_POTION]: { label: '超級藥水', color: '#dc2626', weight: 6 },
   };
 
   // Classic 4 characters (爆爆王經典四角色)
@@ -113,7 +113,7 @@
 
   const CHARACTER_MAP = Object.fromEntries(CHARACTERS.map((c) => [c.id, c]));
 
-  // Village 10 (村10) spawn points (4 corners with safe open lanes)
+  // Village 10 (村10) 4 corner spawns with clean L-shaped lanes
   const SPAWN_POINTS = [
     { col: 1, row: 1, slot: 0 },
     { col: 13, row: 1, slot: 1 },
@@ -121,41 +121,44 @@
     { col: 13, row: 11, slot: 3 },
   ];
 
-  // Floor layout: 0=grass light, 1=grass dark, 2=cobblestone road/plaza
-  // 15 cols x 13 rows
+  // Floor layout:
+  // 0 = grass light, 1 = grass dark
+  // 2 = gray asphalt road (cross street)
+  // 3 = road intersection / crosswalk center
+  // 4 = stone sidewalk curb next to road
   const VILLAGE10_FLOOR = [
-    [0,1,0,1,0,1,2,2,2,1,0,1,0,1,0],
-    [1,0,1,0,1,0,2,2,2,0,1,0,1,0,1],
-    [0,1,0,1,0,1,2,2,2,1,0,1,0,1,0],
-    [1,0,1,0,1,0,2,2,2,0,1,0,1,0,1],
-    [0,1,0,1,2,2,2,2,2,2,2,1,0,1,0],
-    [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
-    [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
-    [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
-    [0,1,0,1,2,2,2,2,2,2,2,1,0,1,0],
-    [1,0,1,0,1,0,2,2,2,0,1,0,1,0,1],
-    [0,1,0,1,0,1,2,2,2,1,0,1,0,1,0],
-    [1,0,1,0,1,0,2,2,2,0,1,0,1,0,1],
-    [0,1,0,1,0,1,2,2,2,1,0,1,0,1,0],
+    [0,1,0,1,0,4,2,2,2,4,0,1,0,1,0],
+    [1,0,1,0,1,4,2,2,2,4,1,0,1,0,1],
+    [0,1,0,1,0,4,2,2,2,4,0,1,0,1,0],
+    [1,0,1,0,1,4,2,2,2,4,1,0,1,0,1],
+    [4,4,4,4,4,4,3,3,3,4,4,4,4,4,4],
+    [2,2,2,2,2,3,2,2,2,3,2,2,2,2,2],
+    [2,2,2,2,2,3,2,2,2,3,2,2,2,2,2],
+    [2,2,2,2,2,3,2,2,2,3,2,2,2,2,2],
+    [4,4,4,4,4,4,3,3,3,4,4,4,4,4,4],
+    [1,0,1,0,1,4,2,2,2,4,1,0,1,0,1],
+    [0,1,0,1,0,4,2,2,2,4,0,1,0,1,0],
+    [1,0,1,0,1,4,2,2,2,4,1,0,1,0,1],
+    [0,1,0,1,0,4,2,2,2,4,0,1,0,1,0],
   ];
 
-  // Village 10 (村10) classic 15x13 obstacle layout
+  // Classic Village 10 (村10) 15x13 layout
   // R=HOUSE_RED, Y=HOUSE_YELLOW, B=HOUSE_BLUE, T=TREE
   // O=BLOCK_ORANGE, D=BLOCK_RED, X=BOX (pushable), H=BUSH (hiding), .=EMPTY
   const _RAW_MAP = [
-    '..O.DO...OD.O..',
+    '..O.O.D.D.O.O..',
     '...O.HO.OH.O...',
-    '.DR.B..T..Y.RD.',
-    '.OO.OX.H.XO.OO.',
-    'O.H.D.O.O.D.H.O',
+    '.DR.T.O.O.T.RD.',
+    '.O.X.D.H.D.X.O.',
+    'O.H.B.O.O.Y.H.O',
     '.XT.O.X.X.O.TX.',
-    'O.O..B...R..O.O',
+    'D.O..R...B..O.D',
     '.XT.O.X.X.O.TX.',
-    'O.H.D.O.O.D.H.O',
-    '.OO.OX.H.XO.OO.',
-    '.DY.R..T..B.YD.',
+    'O.H.Y.O.O.B.H.O',
+    '.O.X.D.H.D.X.O.',
+    '.DY.T.O.O.T.YD.',
     '...O.HO.OH.O...',
-    '..O.DO...OD.O..',
+    '..O.O.D.D.O.O..',
   ];
 
   const _CHAR_TO_TILE = {
@@ -174,7 +177,6 @@
     row.split('').map((ch) => _CHAR_TO_TILE[ch] ?? TILE.EMPTY)
   );
 
-  // Ensure exact safe spawn clearings (3x3 L-shape check around corners)
   const GAME_CONFIG = {
     TICK_RATE: 60,
     ROUND_DURATION: 180,     // 3:00 classic timer
@@ -186,8 +188,8 @@
     SPEED_STEP_PX: 19,       // px/s per skate level
     TRAPPED_SPEED_PX: 26,    // slow wiggle while trapped
     CORNER_ASSIST: 18,       // corner sliding snap threshold in px
-    DROP_CHANCE: 0.46,       // chance a destroyed block drops an item
-    BUSH_DROP_CHANCE: 0.25,  // chance a destroyed bush drops an item
+    DROP_CHANCE: 0.52,       // juicy classic BnB item drop rate
+    BUSH_DROP_CHANCE: 0.28,  // chance a destroyed bush drops an item
     COUNTDOWN_SECONDS: 3,    // pre-round countdown
   };
 

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>爆爆王：村莊10 — 多人連線網頁版</title>
   <meta name="description" content="經典爆爆王（Crazy Arcade）村莊10 地圖多人連線網頁遊戲，收錄藍寶、睏寶、痞子妹、蔥頭四位經典角色。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,7 +20,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <main class="app-shell">
-    <div class="conn-bar">
+    <div class="conn-bar" id="conn-bar">
       <div class="status-chip" id="conn-chip">
         <span class="status-dot" id="conn-dot"></span>
         <span id="conn-text">連線中…</span>
@@ -35,7 +35,7 @@
       <header class="hero-header">
         <div class="hero-badge">🗺️ 限定地圖：村莊 10（15×13 經典版）</div>
         <h1 class="hero-title">爆爆王：村莊10</h1>
-        <p class="hero-sub">支援即時多人連線對戰・經典 4 位角色・可加入電腦補位</p>
+        <p class="hero-sub">支援即時多人連線對戰・經典 4 位角色・支援手機橫向全螢幕</p>
       </header>
 
       <div class="lobby-grid">
@@ -117,42 +117,74 @@
          VIEW 3: GAME STAGE
          ================================================================ -->
     <section id="view-game" class="view">
-      <div class="game-layout">
-        <div class="game-stage-card">
+      <div class="game-layout" id="game-layout">
+        <div class="game-stage-card" id="game-stage-card">
           <div class="game-topbar">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="map-chip">🏡 村莊 10</span>
+            <div class="topbar-left">
+              <span class="map-chip">村莊 10</span>
               <span class="map-chip" id="mode-chip">連線對戰</span>
             </div>
             <div class="timer-chip" id="game-timer">03:00</div>
-            <button id="btn-game-exit" class="btn btn-ghost btn-sm" type="button">返回大廳</button>
+            <div class="topbar-right">
+              <button id="btn-fullscreen" class="btn btn-primary btn-sm" type="button" aria-label="全螢幕橫向">
+                ⛶ <span class="fs-label">橫向全螢幕</span>
+              </button>
+              <button id="btn-game-exit" class="btn btn-ghost btn-sm" type="button">返回</button>
+            </div>
           </div>
 
-          <div class="canvas-wrap">
+          <div class="canvas-wrap" id="canvas-wrap">
             <canvas id="game-canvas" width="780" height="676"></canvas>
           </div>
 
-          <!-- Touch controls for mobile -->
-          <div class="touch-controls">
-            <div class="dpad">
+          <!-- Real Non-Selectable SVG Mobile Arcade Controls -->
+          <div class="touch-controls" id="touch-controls" aria-label="觸控手把">
+            <div class="dpad" id="touch-dpad">
               <div></div>
-              <button class="touch-btn" data-dir="up" type="button">▲</button>
+              <button class="touch-btn" data-dir="up" type="button" aria-label="上">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 11H4z" fill="currentColor"/></svg>
+              </button>
               <div></div>
-              <button class="touch-btn" data-dir="left" type="button">◀</button>
+              <button class="touch-btn" data-dir="left" type="button" aria-label="左">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l11-8v16z" fill="currentColor"/></svg>
+              </button>
+              <div class="dpad-center" aria-hidden="true"></div>
+              <button class="touch-btn" data-dir="right" type="button" aria-label="右">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12L8 4v16z" fill="currentColor"/></svg>
+              </button>
               <div></div>
-              <button class="touch-btn" data-dir="right" type="button">▶</button>
-              <div></div>
-              <button class="touch-btn" data-dir="down" type="button">▼</button>
+              <button class="touch-btn" data-dir="down" type="button" aria-label="下">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19L4 8h16z" fill="currentColor"/></svg>
+              </button>
               <div></div>
             </div>
+
             <div class="touch-actions">
-              <button class="touch-action-btn needle" id="touch-needle" type="button">針</button>
-              <button class="touch-action-btn bomb" id="touch-bomb" type="button">水球</button>
+              <button class="touch-action-btn needle" id="touch-needle" type="button" aria-label="用針自救">
+                <svg viewBox="0 0 36 36" aria-hidden="true">
+                  <g transform="rotate(-45 18 18)">
+                    <polygon points="10,15.5 31,18 10,20.5" fill="#e2e8f0" stroke="#422006" stroke-width="1.8" stroke-linejoin="round"/>
+                    <circle cx="9" cy="18" r="5" fill="#facc15" stroke="#422006" stroke-width="2"/>
+                    <circle cx="9" cy="18" r="1.8" fill="#78350f"/>
+                  </g>
+                </svg>
+              </button>
+              <button class="touch-action-btn bomb" id="touch-bomb" type="button" aria-label="放置水球">
+                <svg viewBox="0 0 36 36" aria-hidden="true">
+                  <polygon points="14,5 22,5 20,9.5 16,9.5" fill="#0369a1"/>
+                  <circle cx="18" cy="20" r="12" fill="#38bdf8" stroke="#ffffff" stroke-width="2.2"/>
+                  <ellipse cx="13.5" cy="15.5" rx="3.8" ry="2.2" transform="rotate(-35 13.5 15.5)" fill="#ffffff" opacity="0.9"/>
+                </svg>
+              </button>
             </div>
+          </div>
+
+          <div class="portrait-rotate-tip" id="portrait-tip">
+            💡 點右上角「<strong>橫向全螢幕</strong>」或將手機橫放，操作視野更大！
           </div>
         </div>
 
-        <aside class="side-hud">
+        <aside class="side-hud" id="side-hud">
           <div id="hud-players"></div>
           <div class="controls-card" id="controls-card">
             <div style="font-weight:800;color:#0c4a6e;margin-bottom:4px;">⌨️ 操作說明</div>

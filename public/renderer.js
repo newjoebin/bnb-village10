@@ -49,54 +49,80 @@
           const y = r * TILE_SIZE;
           const type = VILLAGE10_FLOOR[r][c];
 
-          if (type === 2) {
-            // Cobblestone village plaza/road
-            fctx.fillStyle = (r + c) % 2 === 0 ? '#e7e2d3' : '#ded8c6';
+          if (type === 2 || type === 3) {
+            // Classic Village 10 gray asphalt street
+            fctx.fillStyle = (r + c) % 2 === 0 ? '#9ca3af' : '#94a3b8';
             fctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-            fctx.strokeStyle = 'rgba(130, 120, 100, 0.22)';
-            fctx.lineWidth = 1;
+            // subtle asphalt speckles
+            fctx.fillStyle = 'rgba(255,255,255,0.08)';
+            fctx.fillRect(x + 6, y + 10, 4, 2);
+            fctx.fillRect(x + 28, y + 26, 5, 2);
+            fctx.fillStyle = 'rgba(30,41,59,0.08)';
+            fctx.fillRect(x + 18, y + 40, 4, 2);
+            fctx.fillRect(x + 38, y + 12, 3, 2);
+
+            if (type === 3) {
+              // Crisp white zebra crosswalk stripes
+              fctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+              if (r === 4 || r === 8) {
+                fctx.fillRect(x + 9, y + 6, TILE_SIZE - 18, 9);
+                fctx.fillRect(x + 9, y + 22, TILE_SIZE - 18, 9);
+                fctx.fillRect(x + 9, y + 38, TILE_SIZE - 18, 8);
+              } else {
+                fctx.fillRect(x + 6, y + 9, 9, TILE_SIZE - 18);
+                fctx.fillRect(x + 22, y + 9, 9, TILE_SIZE - 18);
+                fctx.fillRect(x + 38, y + 9, 8, TILE_SIZE - 18);
+              }
+            }
+          } else if (type === 4) {
+            // Light gray stone sidewalk curb bordering the road
+            fctx.fillStyle = (r + c) % 2 === 0 ? '#e5e7eb' : '#d8dee6';
+            fctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+            fctx.strokeStyle = 'rgba(100, 116, 139, 0.28)';
+            fctx.lineWidth = 1.5;
             fctx.strokeRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
-            // subtle stone seam
-            fctx.fillStyle = 'rgba(255,255,255,0.22)';
-            fctx.fillRect(x + 4, y + 4, TILE_SIZE * 0.42, 6);
-            fctx.fillRect(x + TILE_SIZE * 0.52, y + TILE_SIZE * 0.55, TILE_SIZE * 0.36, 6);
+            fctx.fillStyle = 'rgba(255,255,255,0.45)';
+            fctx.fillRect(x + 3, y + 3, TILE_SIZE - 6, 4);
           } else {
-            // Lush sunny Village 10 grass checkerboard
-            fctx.fillStyle = type === 0 ? '#86cf5b' : '#7ac450';
+            // Classic bright sunny Village 10 emerald lawn
+            fctx.fillStyle = type === 0 ? '#82c91e' : '#74b816';
             fctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-            // tiny grass tufts
-            fctx.fillStyle = type === 0 ? '#77c04c' : '#6cb643';
-            if ((r * 7 + c * 13) % 3 === 0) {
-              fctx.fillRect(x + 10, y + 14, 3, 6);
-              fctx.fillRect(x + 14, y + 12, 3, 8);
-              fctx.fillRect(x + 34, y + 32, 3, 6);
+            // tiny grass blades & occasional daisies
+            fctx.fillStyle = type === 0 ? '#6ca814' : '#5e9610';
+            if ((r * 7 + c * 11) % 3 === 0) {
+              fctx.fillRect(x + 10, y + 15, 3, 6);
+              fctx.fillRect(x + 14, y + 12, 2.5, 9);
+              fctx.fillRect(x + 35, y + 34, 3, 6);
+            }
+            if ((r * 5 + c * 13) % 7 === 0) {
+              fctx.fillStyle = '#fff9db';
+              fctx.beginPath(); fctx.arc(x + 38, y + 16, 2.6, 0, Math.PI * 2); fctx.fill();
+              fctx.fillStyle = '#facc15';
+              fctx.beginPath(); fctx.arc(x + 38, y + 16, 1.1, 0, Math.PI * 2); fctx.fill();
             }
           }
         }
       }
 
-      // Soft road borders where grass meets cobblestone
-      fctx.strokeStyle = 'rgba(92, 134, 62, 0.32)';
-      fctx.lineWidth = 2;
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          if (VILLAGE10_FLOOR[r][c] !== 2) continue;
-          const x = c * TILE_SIZE;
-          const y = r * TILE_SIZE;
-          if (r > 0 && VILLAGE10_FLOOR[r - 1][c] !== 2) {
-            fctx.beginPath(); fctx.moveTo(x, y + 1); fctx.lineTo(x + TILE_SIZE, y + 1); fctx.stroke();
-          }
-          if (r < ROWS - 1 && VILLAGE10_FLOOR[r + 1][c] !== 2) {
-            fctx.beginPath(); fctx.moveTo(x, y + TILE_SIZE - 1); fctx.lineTo(x + TILE_SIZE, y + TILE_SIZE - 1); fctx.stroke();
-          }
-          if (c > 0 && VILLAGE10_FLOOR[r][c - 1] !== 2) {
-            fctx.beginPath(); fctx.moveTo(x + 1, y); fctx.lineTo(x + 1, y + TILE_SIZE); fctx.stroke();
-          }
-          if (c < COLS - 1 && VILLAGE10_FLOOR[r][c + 1] !== 2) {
-            fctx.beginPath(); fctx.moveTo(x + TILE_SIZE - 1, y); fctx.lineTo(x + TILE_SIZE - 1, y + TILE_SIZE); fctx.stroke();
-          }
-        }
+      // Dashed white lane divider down middle of horizontal and vertical roads
+      fctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      for (let c = 0; c < COLS; c++) {
+        if (c >= 5 && c <= 9) continue;
+        fctx.fillRect(c * TILE_SIZE + 10, 6 * TILE_SIZE + TILE_SIZE / 2 - 2.5, 32, 5);
       }
+      for (let r = 0; r < ROWS; r++) {
+        if (r >= 4 && r <= 8) continue;
+        fctx.fillRect(7 * TILE_SIZE + TILE_SIZE / 2 - 2.5, r * TILE_SIZE + 10, 5, 32);
+      }
+
+      // Center square diamond marker in middle intersection
+      const midX = 7 * TILE_SIZE + TILE_SIZE / 2;
+      const midY = 6 * TILE_SIZE + TILE_SIZE / 2;
+      fctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      fctx.lineWidth = 3;
+      fctx.beginPath();
+      fctx.arc(midX, midY, 18, 0, Math.PI * 2);
+      fctx.stroke();
     }
 
     spawnBurst(x, y, color, count = 12, speed = 150) {
@@ -135,251 +161,408 @@
         } else if (ev.type === 'needle') {
           this.spawnBurst(ev.x, ev.y, '#facc15', 14, 140);
         } else if (ev.type === 'pickup') {
-          this.spawnBurst(ev.x, ev.y, '#fef08a', 8, 95);
+          this.spawnBurst(ev.x, ev.y, '#fef08a', 10, 110);
         }
       }
     }
 
-    drawHouse(ctx, x, y, roofColor, roofDark, doorColor) {
-      // shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      roundRect(ctx, x + 5, y + TILE_SIZE - 10, TILE_SIZE - 8, 10, 5);
+    drawHouse(ctx, x, y, roofColor, roofMid, roofDark, doorColor) {
+      // grounded drop shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      roundRect(ctx, x + 4, y + TILE_SIZE - 9, TILE_SIZE - 6, 10, 5);
       ctx.fill();
 
-      // cottage wall
-      ctx.fillStyle = '#fef6e4';
+      // white stucco cottage walls
+      ctx.fillStyle = '#fffaf0';
       roundRect(ctx, x + 4, y + 18, TILE_SIZE - 8, TILE_SIZE - 22, 4);
       ctx.fill();
-      ctx.strokeStyle = '#d4b483';
+      ctx.strokeStyle = '#9ca3af';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // door & window
+      // baseboard shadow
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(x + 5, y + TILE_SIZE - 9, TILE_SIZE - 10, 4);
+
+      // arched wooden door + brass knob
       ctx.fillStyle = doorColor;
-      roundRect(ctx, x + 19, y + 30, 14, 18, 4);
+      roundRect(ctx, x + 19, y + 29, 14, 18, 5);
       ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(x + 9, y + 29, 7, 7);
-      ctx.fillRect(x + 36, y + 29, 7, 7);
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(x + 9, y + 29, 7, 7);
-      ctx.strokeRect(x + 36, y + 29, 7, 7);
-
-      // pitched roof (slightly taller than tile for 2.5D depth)
-      ctx.fillStyle = roofColor;
-      ctx.beginPath();
-      ctx.moveTo(x + 1, y + 22);
-      ctx.lineTo(x + TILE_SIZE / 2, y - 5);
-      ctx.lineTo(x + TILE_SIZE - 1, y + 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = roofDark;
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(x + 29.5, y + 38.5, 1.8, 0, Math.PI * 2); ctx.fill();
 
-      // roof shine
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(x + 10, y + 15);
-      ctx.lineTo(x + TILE_SIZE / 2, y + 1);
-      ctx.stroke();
+      // glowing mullioned windows
+      for (const wx of [8, 36]) {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(x + wx, y + 28, 8, 8);
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x + wx, y + 28, 8, 8);
+        ctx.beginPath();
+        ctx.moveTo(x + wx + 4, y + 28); ctx.lineTo(x + wx + 4, y + 36);
+        ctx.moveTo(x + wx, y + 32); ctx.lineTo(x + wx + 8, y + 32);
+        ctx.stroke();
+      }
 
       // chimney
-      ctx.fillStyle = '#c2410c';
-      ctx.fillRect(x + TILE_SIZE - 16, y - 3, 7, 11);
-      ctx.strokeStyle = '#7c2d12';
+      ctx.fillStyle = '#9a3412';
+      ctx.fillRect(x + TILE_SIZE - 17, y - 5, 8, 14);
+      ctx.strokeStyle = '#451a03';
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + TILE_SIZE - 16, y - 3, 7, 11);
+      ctx.strokeRect(x + TILE_SIZE - 17, y - 5, 8, 14);
+      ctx.fillStyle = '#ea580c';
+      ctx.fillRect(x + TILE_SIZE - 18.5, y - 6, 11, 3.5);
+
+      // 2.5D pitched tiled roof
+      ctx.fillStyle = roofColor;
+      ctx.beginPath();
+      ctx.moveTo(x - 1, y + 23);
+      ctx.lineTo(x + 8, y + 1);
+      ctx.lineTo(x + TILE_SIZE - 8, y + 1);
+      ctx.lineTo(x + TILE_SIZE + 1, y + 23);
+      ctx.closePath();
+      ctx.fill();
+
+      // roof shingle horizontal bands
+      ctx.fillStyle = roofMid;
+      ctx.fillRect(x + 5, y + 8, TILE_SIZE - 10, 4.5);
+      ctx.fillRect(x + 2, y + 15, TILE_SIZE - 4, 4.5);
+
+      // roof dark outline
+      ctx.strokeStyle = roofDark;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - 1, y + 23);
+      ctx.lineTo(x + 8, y + 1);
+      ctx.lineTo(x + TILE_SIZE - 8, y + 1);
+      ctx.lineTo(x + TILE_SIZE + 1, y + 23);
+      ctx.closePath();
+      ctx.stroke();
+
+      // glossy roof ridge highlight
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 4);
+      ctx.lineTo(x + TILE_SIZE - 10, y + 4);
+      ctx.stroke();
     }
 
     drawTree(ctx, x, y) {
-      // shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
       ctx.beginPath();
-      ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 6, 18, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 6, 19, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // trunk
+      // bark trunk
       ctx.fillStyle = '#8b5a2b';
-      roundRect(ctx, x + 20, y + 28, 12, 18, 3);
+      roundRect(ctx, x + 20, y + 27, 12, 19, 3);
       ctx.fill();
-      ctx.strokeStyle = '#5c3a1a';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#4a2c11';
+      ctx.lineWidth = 2;
       ctx.stroke();
 
-      // foliage layers
-      const drawPuff = (cx, cy, r, fill) => {
+      // layered classic rounded green canopy
+      const puff = (cx, cy, r, fill, stroke) => {
         ctx.fillStyle = fill;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
       };
-      drawPuff(x + 26, y + 16, 20, '#16a34a');
-      drawPuff(x + 15, y + 22, 12, '#15803d');
-      drawPuff(x + 37, y + 22, 12, '#15803d');
-      drawPuff(x + 26, y + 13, 16, '#22c55e');
-      drawPuff(x + 20, y + 9, 9, '#4ade80');
-      // tiny apples
-      ctx.fillStyle = '#ef4444';
-      ctx.beginPath(); ctx.arc(x + 16, y + 19, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(x + 34, y + 14, 3, 0, Math.PI * 2); ctx.fill();
+      puff(x + 26, y + 15, 20.5, '#15803d', '#14532d');
+      puff(x + 14, y + 22, 12.5, '#15803d', '#14532d');
+      puff(x + 38, y + 22, 12.5, '#15803d', '#14532d');
+      // inner bright crown
+      puff(x + 26, y + 14, 17, '#22c55e');
+      puff(x + 16, y + 20, 9.5, '#22c55e');
+      puff(x + 36, y + 20, 9.5, '#22c55e');
+      puff(x + 21, y + 9, 9.5, '#4ade80');
+      puff(x + 20, y + 7, 4.5, '#86efac');
+
+      // tiny bright red apples
+      for (const [ax, ay] of [[15, 19], [35, 14], [27, 24]]) {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(x + ax, y + ay, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath(); ctx.arc(x + ax - 1, y + ay - 1, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
-    drawBlock(ctx, x, y, topColor, frontColor, borderColor) {
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
-      roundRect(ctx, x + 4, y + TILE_SIZE - 7, TILE_SIZE - 6, 7, 3);
+    drawBlock(ctx, x, y, topColor, frontColor, mortarColor, borderColor) {
+      // grounded shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      roundRect(ctx, x + 4, y + TILE_SIZE - 6, TILE_SIZE - 6, 7, 3);
       ctx.fill();
 
-      // front face (3D thickness)
+      // front brick wall face (lower 3D bevel)
       ctx.fillStyle = frontColor;
-      roundRect(ctx, x + 3, y + 6, TILE_SIZE - 6, TILE_SIZE - 9, 6);
+      roundRect(ctx, x + 2, y + 4, TILE_SIZE - 4, TILE_SIZE - 7, 5);
       ctx.fill();
-      ctx.strokeStyle = borderColor;
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
-      // top cap
+      // top raised bevel face
       ctx.fillStyle = topColor;
-      roundRect(ctx, x + 3, y + 2, TILE_SIZE - 6, TILE_SIZE - 16, 6);
+      roundRect(ctx, x + 2, y + 1, TILE_SIZE - 4, TILE_SIZE - 16, 5);
       ctx.fill();
-      ctx.strokeStyle = borderColor;
-      ctx.lineWidth = 1.8;
+
+      // crisp classic brick mortar pattern on top & front
+      ctx.strokeStyle = mortarColor;
+      ctx.lineWidth = 2;
+      // top row divider
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y + 14); ctx.lineTo(x + TILE_SIZE - 4, y + 14);
+      ctx.moveTo(x + 4, y + 26); ctx.lineTo(x + TILE_SIZE - 4, y + 26);
+      // vertical joints
+      ctx.moveTo(x + 26, y + 2); ctx.lineTo(x + 26, y + 14);
+      ctx.moveTo(x + 15, y + 14); ctx.lineTo(x + 15, y + 26);
+      ctx.moveTo(x + 37, y + 14); ctx.lineTo(x + 37, y + 26);
+      ctx.moveTo(x + 26, y + 26); ctx.lineTo(x + 26, y + 37);
+      // front edge divider
+      ctx.moveTo(x + 2, y + 37); ctx.lineTo(x + TILE_SIZE - 2, y + 37);
       ctx.stroke();
 
-      // glossy highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      roundRect(ctx, x + 8, y + 6, TILE_SIZE - 16, 8, 4);
-      ctx.fill();
+      // glossy bevel highlights on top bricks
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillRect(x + 6, y + 4, 17, 4);
+      ctx.fillRect(x + 29, y + 4, 17, 4);
+      ctx.fillRect(x + 18, y + 17, 16, 3.5);
+
+      // crisp dark border outline
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2.2;
+      roundRect(ctx, x + 2, y + 1, TILE_SIZE - 4, TILE_SIZE - 4, 5);
+      ctx.stroke();
     }
 
     drawBox(ctx, x, y) {
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      roundRect(ctx, x + 4, y + TILE_SIZE - 6, TILE_SIZE - 6, 6, 3);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      roundRect(ctx, x + 4, y + TILE_SIZE - 6, TILE_SIZE - 6, 7, 3);
       ctx.fill();
 
-      // wooden crate body
+      // crate outer frame
       ctx.fillStyle = '#b45309';
-      roundRect(ctx, x + 3, y + 3, TILE_SIZE - 6, TILE_SIZE - 6, 5);
+      roundRect(ctx, x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4, 5);
       ctx.fill();
-      ctx.strokeStyle = '#78350f';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
 
-      // inner wood panel
-      ctx.fillStyle = '#d97706';
-      ctx.fillRect(x + 9, y + 9, TILE_SIZE - 18, TILE_SIZE - 18);
+      // inner lighter wood planks
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16);
+      ctx.fillStyle = '#ca8a04';
+      ctx.fillRect(x + 8, y + 18, TILE_SIZE - 16, 2);
+      ctx.fillRect(x + 8, y + 28, TILE_SIZE - 16, 2);
+      ctx.fillRect(x + 8, y + 38, TILE_SIZE - 16, 2);
+
+      // diagonal brace beam
       ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 9, y + 9, TILE_SIZE - 18, TILE_SIZE - 18);
-
-      // diagonal brace
-      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + TILE_SIZE - 10);
+      ctx.lineTo(x + TILE_SIZE - 10, y + 10);
+      ctx.stroke();
+      ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(x + 11, y + TILE_SIZE - 11);
-      ctx.lineTo(x + TILE_SIZE - 11, y + 11);
-      ctx.stroke();
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 1.2;
+      ctx.moveTo(x + 10, y + TILE_SIZE - 10);
+      ctx.lineTo(x + TILE_SIZE - 10, y + 10);
       ctx.stroke();
 
-      // corner nails
-      ctx.fillStyle = '#451a03';
-      const nails = [[8, 8], [TILE_SIZE - 8, 8], [8, TILE_SIZE - 8], [TILE_SIZE - 8, TILE_SIZE - 8]];
-      for (const [nx, ny] of nails) {
-        ctx.beginPath(); ctx.arc(x + nx, y + ny, 1.8, 0, Math.PI * 2); ctx.fill();
+      // crisp frame outlines
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 2.2;
+      roundRect(ctx, x + 2, y + 2, TILE_SIZE - 4, TILE_SIZE - 4, 5);
+      ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 8, y + 8, TILE_SIZE - 16, TILE_SIZE - 16);
+
+      // corner metal rivets
+      ctx.fillStyle = '#fef3c7';
+      for (const [nx, ny] of [[6, 6], [TILE_SIZE - 6, 6], [6, TILE_SIZE - 6], [TILE_SIZE - 6, TILE_SIZE - 6]]) {
+        ctx.beginPath(); ctx.arc(x + nx, y + ny, 2, 0, Math.PI * 2); ctx.fill();
       }
     }
 
     drawBush(ctx, x, y, alpha = 1) {
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
       ctx.beginPath();
-      ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 7, 21, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + TILE_SIZE / 2, y + TILE_SIZE - 7, 22, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      const puff = (cx, cy, r, col) => {
+      const puff = (cx, cy, r, col, stroke) => {
         ctx.fillStyle = col;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
       };
-      puff(x + 16, y + 29, 13, '#15803d');
-      puff(x + 36, y + 29, 13, '#15803d');
-      puff(x + 26, y + 22, 16, '#16a34a');
-      puff(x + 20, y + 20, 10, '#4ade80');
-      puff(x + 34, y + 24, 9, '#22c55e');
+      puff(x + 15, y + 29, 13, '#15803d', '#14532d');
+      puff(x + 37, y + 29, 13, '#15803d', '#14532d');
+      puff(x + 26, y + 22, 16.5, '#16a34a', '#14532d');
+      puff(x + 20, y + 19, 10, '#4ade80');
+      puff(x + 33, y + 24, 9, '#22c55e');
 
-      // cute flower dots
+      // tiny blossoms
       ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(x + 18, y + 25, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fbcfe8';
-      ctx.beginPath(); ctx.arc(x + 32, y + 19, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 18, y + 26, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f9a8d4';
+      ctx.beginPath(); ctx.arc(x + 33, y + 19, 2.8, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
     drawItem(ctx, item, now) {
       const cx = item.col * TILE_SIZE + TILE_SIZE / 2;
-      const cy = item.row * TILE_SIZE + TILE_SIZE / 2 + Math.sin(now * 5 + item.id) * 3;
+      const bob = Math.sin(now * 5.2 + item.id) * 3.5;
+      const cy = item.row * TILE_SIZE + TILE_SIZE / 2 + bob;
 
-      // shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      // floating ground shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
       ctx.beginPath();
-      ctx.ellipse(cx, item.row * TILE_SIZE + TILE_SIZE - 8, 12, 4.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, item.row * TILE_SIZE + TILE_SIZE - 8, 13 - bob * 0.3, 4.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // glowing badge
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      // soft glowing aura ring
+      const auraColor =
+        item.type === ITEM.BUBBLE ? 'rgba(56, 189, 248, 0.38)' :
+        item.type === ITEM.POTION ? 'rgba(14, 165, 233, 0.35)' :
+        item.type === ITEM.SUPER_POTION ? 'rgba(239, 68, 68, 0.45)' :
+        item.type === ITEM.SKATE ? 'rgba(249, 115, 22, 0.35)' :
+        'rgba(250, 204, 21, 0.42)';
+      ctx.fillStyle = auraColor;
       ctx.beginPath();
-      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 19 + Math.sin(now * 6 + item.id) * 1.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(15,23,42,0.18)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
 
       if (item.type === ITEM.BUBBLE) {
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(cx - 3.5, cy - 3.5, 3, 0, Math.PI * 2); ctx.fill();
+        // Classic BnB glossy blue water balloon with tied knot on top
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(-4, -13); ctx.lineTo(4, -13); ctx.lineTo(2, -9); ctx.lineTo(-2, -9); ctx.closePath();
+        ctx.fill();
+        const grad = ctx.createRadialGradient(-4, -4, 2, 0, 1, 13);
+        grad.addColorStop(0, '#e0f2fe');
+        grad.addColorStop(0.4, '#38bdf8');
+        grad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(0, 1, 12.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = 2; ctx.stroke();
+        // crescent shine
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath(); ctx.ellipse(-4.5, -3.5, 4, 2.2, -0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-1, -7.5, 1.5, 0, Math.PI * 2); ctx.fill();
       } else if (item.type === ITEM.POTION || item.type === ITEM.SUPER_POTION) {
+        // Classic BnB blue/red glass water range potion flask
         const isSuper = item.type === ITEM.SUPER_POTION;
-        // flask
-        ctx.fillStyle = isSuper ? '#ef4444' : '#22c55e';
-        ctx.beginPath(); ctx.arc(cx, cy + 3, 8.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isSuper ? '#991b1b' : '#166534'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(cx - 3.5, cy - 10, 7, 7);
-        ctx.fillStyle = isSuper ? '#facc15' : '#92400e';
-        ctx.fillRect(cx - 4.5, cy - 12, 9, 3);
-        ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        ctx.beginPath(); ctx.arc(cx - 3, cy + 1, 2.5, 0, Math.PI * 2); ctx.fill();
+        // glass neck
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(-4, -13, 8, 9);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8; ctx.strokeRect(-4, -13, 8, 9);
+        // cork stopper
+        ctx.fillStyle = isSuper ? '#facc15' : '#b45309';
+        roundRect(ctx, -5, -16, 10, 4.5, 2);
+        ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.4; ctx.stroke();
+        // glass bulb
+        const pGrad = ctx.createRadialGradient(-4, 0, 2, 0, 4, 12);
+        if (isSuper) {
+          pGrad.addColorStop(0, '#fecaca');
+          pGrad.addColorStop(0.4, '#ef4444');
+          pGrad.addColorStop(1, '#991b1b');
+        } else {
+          pGrad.addColorStop(0, '#bae6fd');
+          pGrad.addColorStop(0.45, '#0ea5e9');
+          pGrad.addColorStop(1, '#0369a1');
+        }
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.arc(0, 4, 11.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // glass shine
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.ellipse(-4.5, 1, 3, 5, 0.35, 0, Math.PI * 2); ctx.fill();
+        if (isSuper) {
+          // glowing "M" badge on super potion
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('MAX', 0, 5);
+        }
       } else if (item.type === ITEM.SKATE) {
-        ctx.fillStyle = '#f97316';
-        roundRect(ctx, cx - 10, cy - 3, 20, 9, 4);
+        // Classic BnB red-and-white roller skate with two wheels!
+        // wheels
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-6, 10.5, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(7, 10.5, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // sole plate
+        ctx.fillStyle = '#334155';
+        roundRect(ctx, -12, 4.5, 25, 4, 2);
         ctx.fill();
-        roundRect(ctx, cx - 10, cy - 9, 9, 10, 3);
-        ctx.fill();
-        ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.8; ctx.stroke();
+        // white boot body
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(cx - 9, cy + 5, 18, 3);
+        ctx.beginPath();
+        ctx.moveTo(-11, 5);
+        ctx.lineTo(-11, -11);
+        ctx.lineTo(-1, -11);
+        ctx.lineTo(1, -2);
+        ctx.lineTo(11, -1);
+        ctx.quadraticCurveTo(14, 1, 13, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // iconic red racing stripe
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-10, -10, 8, 5);
+        ctx.fillRect(-9, 1, 20, 3);
+        // laces
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-1, -7); ctx.lineTo(2, -7);
+        ctx.moveTo(0, -4); ctx.lineTo(3, -4);
+        ctx.stroke();
       } else if (item.type === ITEM.NEEDLE) {
-        ctx.save();
-        ctx.translate(cx, cy);
+        // Classic BnB shiny golden-ring needle tilted diagonally
         ctx.rotate(-Math.PI / 4);
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(7, 0); ctx.stroke();
-        ctx.fillStyle = '#eab308';
-        ctx.beginPath(); ctx.arc(-9, 0, 4.5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.restore();
+        // metallic silver shaft tapering to a sharp point
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-9, -2.5);
+        ctx.lineTo(14, 0);
+        ctx.lineTo(-9, 2.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // golden eye handle
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(-10, 0, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.arc(-10, 0, 2, 0, Math.PI * 2); ctx.fill();
+        // sharp glint sparkle
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(12, -2, 2, 0, Math.PI * 2); ctx.fill();
       }
+
+      ctx.restore();
     }
 
     drawBalloon(ctx, b, now) {
@@ -387,24 +570,29 @@
       const cy = b.row * TILE_SIZE + TILE_SIZE / 2 + 2;
       const urgency = 1 - Math.max(0, b.timer / b.maxTimer);
       const pulseFreq = 6 + urgency * 14;
-      const scaleX = 1 + Math.sin(now * pulseFreq) * (0.06 + urgency * 0.06);
-      const scaleY = 1 - Math.sin(now * pulseFreq) * (0.05 + urgency * 0.05);
+      const scaleX = 1 + Math.sin(now * pulseFreq) * (0.065 + urgency * 0.065);
+      const scaleY = 1 - Math.sin(now * pulseFreq) * (0.055 + urgency * 0.055);
 
       ctx.save();
       ctx.translate(cx, cy);
 
-      // shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
       ctx.beginPath();
       ctx.ellipse(0, 16, 15, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.scale(scaleX, scaleY);
 
+      // little balloon knot on top
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(-4, -19); ctx.lineTo(4, -19); ctx.lineTo(2.5, -14); ctx.lineTo(-2.5, -14); ctx.closePath();
+      ctx.fill();
+
       const grad = ctx.createRadialGradient(-6, -7, 3, 0, 0, 20);
       if (urgency > 0.72 && Math.sin(now * 28) > 0) {
         grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.45, '#7dd3fc');
+        grad.addColorStop(0.42, '#7dd3fc');
         grad.addColorStop(1, '#0369a1');
       } else {
         grad.addColorStop(0, '#e0f2fe');
@@ -416,17 +604,16 @@
       ctx.beginPath();
       ctx.arc(0, 0, 18.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#0369a1';
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // specular highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
       ctx.beginPath();
       ctx.ellipse(-7, -7, 5.5, 3.2, -0.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(-2, -12, 2, 0, Math.PI * 2);
+      ctx.arc(-2, -12, 2.1, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -461,7 +648,6 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(x + 22, y, 6, TILE_SIZE);
         } else {
-          // tips
           ctx.fillRect(x + (t.kind === 'right' ? 0 : 8), y + (t.kind === 'down' ? 0 : 8),
             t.kind === 'left' || t.kind === 'right' ? TILE_SIZE - 8 : TILE_SIZE - 16,
             t.kind === 'up' || t.kind === 'down' ? TILE_SIZE - 8 : TILE_SIZE - 16);
@@ -486,17 +672,16 @@
       } = options;
 
       const bob = moving ? Math.abs(Math.sin(walkPhase)) * 4 : Math.sin(performance.now() * 0.004) * 1.2;
-      const footSwing = moving ? Math.sin(walkPhase) * 4 : 0;
+      const footSwing = moving ? Math.sin(walkPhase) * 4.5 : 0;
 
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(scale, scale);
 
-      // Ground shadow
       if (!trapped) {
-        ctx.fillStyle = isYou ? 'rgba(250, 204, 21, 0.55)' : 'rgba(0,0,0,0.22)';
+        ctx.fillStyle = isYou ? 'rgba(250, 204, 21, 0.65)' : 'rgba(15, 23, 42, 0.24)';
         ctx.beginPath();
-        ctx.ellipse(0, 17, isYou ? 17 : 14, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 17, isYou ? 17.5 : 14, 6, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -504,132 +689,215 @@
       ctx.save();
       ctx.translate(0, bodyY);
 
-      // Feet
-      ctx.fillStyle = ch.accent;
-      ctx.beginPath();
-      ctx.ellipse(-6, 14 + footSwing * 0.5, 5.5, 4, 0, 0, Math.PI * 2);
-      ctx.ellipse(6, 14 - footSwing * 0.5, 5.5, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Torso
-      ctx.fillStyle = ch.primary;
-      roundRect(ctx, -11, 2, 22, 13, 6);
-      ctx.fill();
+      // Cute chunky BnB shoes
+      const shoeColor =
+        charId === 'bazzi' ? '#2563eb' :
+        charId === 'dao' ? '#1d4ed8' :
+        charId === 'marid' ? '#db2777' : '#16a34a';
+      ctx.fillStyle = shoeColor;
       ctx.strokeStyle = '#1e293b';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Head
-      ctx.fillStyle = ch.skin;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(0, -6, 14, 0, Math.PI * 2);
+      ctx.ellipse(-6.2, 14 + footSwing * 0.5, 5.8, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(6.2, 14 - footSwing * 0.5, 5.8, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Torso (iconic outfits)
+      ctx.fillStyle =
+        charId === 'bazzi' ? '#ffffff' :
+        charId === 'dao' ? '#2563eb' :
+        charId === 'marid' ? '#ec4899' : '#facc15';
+      roundRect(ctx, -11, 2, 22, 13, 6);
       ctx.fill();
       ctx.strokeStyle = '#1e293b';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Character-specific cute hat / hair
+      // Outfit details
       if (charId === 'bazzi') {
-        // Red classic cap with white stripe
-        ctx.fillStyle = ch.primary;
-        ctx.beginPath();
-        ctx.arc(0, -10, 14.5, Math.PI, 0, false);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(0, -16, 4.5, 0, Math.PI * 2); ctx.fill();
-        // brim
-        ctx.fillStyle = '#b91c1c';
-        ctx.beginPath(); ctx.ellipse(dir === 'left' ? -6 : dir === 'right' ? 6 : 0, -10, 11, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        // Red stripes on Bazzi's white shirt
+        ctx.fillStyle = '#e53935';
+        ctx.fillRect(-10, 4, 20, 4);
       } else if (charId === 'dao') {
-        // Blue round sleep-cap helmet
-        ctx.fillStyle = ch.primary;
-        ctx.beginPath();
-        ctx.arc(0, -10, 15, Math.PI * 0.92, Math.PI * 0.08, false);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#93c5fd';
-        ctx.beginPath(); ctx.ellipse(0, -13, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+        // White collar/button detail
+        ctx.fillStyle = '#dbeafe';
+        ctx.fillRect(-4, 3, 8, 5);
       } else if (charId === 'marid') {
-        // Pink pigtails & ribbon
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(-14, -10, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(14, -10, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = ch.primary;
-        ctx.beginPath(); ctx.arc(0, -10, 14.5, Math.PI * 0.98, Math.PI * 0.02, false); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // bow
-        ctx.fillStyle = '#fdf2f8';
-        ctx.beginPath(); ctx.arc(0, -21, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Cute white heart/collar
+        ctx.fillStyle = '#fce7f3';
+        ctx.beginPath(); ctx.arc(0, 5, 3.5, 0, Math.PI * 2); ctx.fill();
       } else {
-        // Cappi: sunny yellow hat + green sprout leaf
-        ctx.fillStyle = ch.primary;
-        ctx.beginPath(); ctx.arc(0, -10, 14.5, Math.PI, 0, false); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#22c55e';
-        ctx.beginPath();
-        ctx.ellipse(-4, -25, 6, 3.2, -0.5, 0, Math.PI * 2);
-        ctx.ellipse(5, -24, 5.5, 3, 0.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#14532d'; ctx.lineWidth = 1.2; ctx.stroke();
+        // Green stripes on Cappi's tunic
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(-10, 7, 20, 3.5);
       }
 
-      // Eyes (hidden when facing up)
+      // Little hands
+      ctx.fillStyle = ch.skin;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(-12, 7 - footSwing * 0.35, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(12, 7 + footSwing * 0.35, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Big round chibi BnB head
+      ctx.fillStyle = ch.skin;
+      ctx.beginPath();
+      ctx.arc(0, -6.5, 14.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Character-specific iconic headgear!
+      if (charId === 'bazzi') {
+        // Classic Bazzi: Smooth rounded red helmet/hood with BOLD vertical white stripe (NO cap brim!)
+        ctx.fillStyle = '#e53935';
+        ctx.beginPath();
+        ctx.arc(0, -8.5, 15.2, Math.PI * 0.98, Math.PI * 0.02, false);
+        ctx.quadraticCurveTo(10, -14, 0, -14);
+        ctx.quadraticCurveTo(-10, -14, -15.1, -8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // Iconic white center stripe
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, -3.5, -23.5, 7, 11.5, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2; ctx.stroke();
+      } else if (charId === 'dao') {
+        // Classic Dao: Iconic deep-blue rounded beanie hood with fluffy white trim!
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(0, -9, 15.4, Math.PI * 0.95, Math.PI * 0.05, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // White rounded forehead puff trim
+        ctx.fillStyle = '#f8fafc';
+        roundRect(ctx, -14, -13.5, 28, 6.2, 3);
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6; ctx.stroke();
+      } else if (charId === 'marid') {
+        // Classic Marid: Sky-blue twin pigtail puffs + pink hood + top ribbon!
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.arc(-15, -9, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(15, -9, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // hair ties
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath(); ctx.arc(-11, -11, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(11, -11, 3, 0, Math.PI * 2); ctx.fill();
+        // pink rounded hood
+        ctx.fillStyle = '#ec4899';
+        ctx.beginPath();
+        ctx.arc(0, -9, 15.2, Math.PI * 0.97, Math.PI * 0.03, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // cute top bow
+        ctx.fillStyle = '#fce7f3';
+        ctx.beginPath();
+        ctx.ellipse(-4.5, -23, 5, 3.2, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(4.5, -23, 5, 3.2, 0.3, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#db2777';
+        ctx.beginPath(); ctx.arc(0, -23, 2.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Classic Cappi: Yellow-gold rounded cap + tall green scallion leaf tuft!
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(0, -9, 15.2, Math.PI * 0.98, Math.PI * 0.02, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        // white onion/band accent
+        ctx.fillStyle = '#fef3c7';
+        roundRect(ctx, -12, -13, 24, 4.5, 2);
+        ctx.fill();
+        // iconic bright green double leaf / scallion sprout
+        ctx.fillStyle = '#22c55e';
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(-4.5, -26, 6.5, 3.6, -0.55, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(5, -25.5, 6, 3.3, 0.5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Expressive face (hidden when facing up)
       if (dir !== 'up') {
         const ox = dir === 'left' ? -3.5 : dir === 'right' ? 3.5 : 0;
         if (trapped) {
-          // worried >< eyes
           ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 2;
+          ctx.lineWidth = 2.1;
           ctx.beginPath();
-          ctx.moveTo(-7 + ox, -5); ctx.lineTo(-3 + ox, -3); ctx.lineTo(-7 + ox, -1);
-          ctx.moveTo(7 + ox, -5); ctx.lineTo(3 + ox, -3); ctx.lineTo(7 + ox, -1);
+          ctx.moveTo(-7.5 + ox, -5.5); ctx.lineTo(-3 + ox, -3.5); ctx.lineTo(-7.5 + ox, -1.5);
+          ctx.moveTo(7.5 + ox, -5.5); ctx.lineTo(3 + ox, -3.5); ctx.lineTo(7.5 + ox, -1.5);
           ctx.stroke();
-          // O mouth
           ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(ox, 1, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(ox, 1.5, 3, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = '#1e293b';
+          if (charId === 'dao') {
+            // Dao's signature calm/sleepy big cute half-lidded eyes
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(-5.2 + ox, -4, 2.8, 0, Math.PI * 2);
+            ctx.arc(5.2 + ox, -4, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = ch.skin;
+            ctx.fillRect(-9 + ox, -7.2, 18, 2.8);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-5.8 + ox, -3.8, 1, 0, Math.PI * 2);
+            ctx.arc(4.6 + ox, -3.8, 1, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.ellipse(-5.2 + ox, -4, 2.5, 3.4, 0, 0, Math.PI * 2);
+            ctx.ellipse(5.2 + ox, -4, 2.5, 3.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-5.9 + ox, -5.4, 1.15, 0, Math.PI * 2);
+            ctx.arc(4.5 + ox, -5.4, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // rosy cheeks
+          ctx.fillStyle = 'rgba(244, 114, 182, 0.5)';
           ctx.beginPath();
-          ctx.ellipse(-5 + ox, -4, 2.3, 3.1, 0, 0, Math.PI * 2);
-          ctx.ellipse(5 + ox, -4, 2.3, 3.1, 0, 0, Math.PI * 2);
+          ctx.ellipse(-9.2 + ox, -0.5, 3.1, 1.9, 0, 0, Math.PI * 2);
+          ctx.ellipse(9.2 + ox, -0.5, 3.1, 1.9, 0, 0, Math.PI * 2);
           ctx.fill();
-          // eye glint
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(-5.7 + ox, -5.2, 1, 0, Math.PI * 2);
-          ctx.arc(4.3 + ox, -5.2, 1, 0, Math.PI * 2);
-          ctx.fill();
-          // blush
-          ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
-          ctx.beginPath();
-          ctx.ellipse(-9 + ox, -1, 3, 1.8, 0, 0, Math.PI * 2);
-          ctx.ellipse(9 + ox, -1, 3, 1.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // smile
+          // cheerful smile
           ctx.strokeStyle = '#7c2d12';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.7;
           ctx.beginPath();
-          ctx.arc(ox, -0.5, 3, 0.15, Math.PI - 0.15);
+          ctx.arc(ox, -0.5, 3.2, 0.15, Math.PI - 0.15);
           ctx.stroke();
         }
       }
 
-      // Trapped Giant Bubble Overlay
+      // Giant translucent bubble when trapped
       if (trapped) {
         const warn = trapTimer < 1.8 && Math.sin(performance.now() * 0.025) > 0;
         const bGrad = ctx.createRadialGradient(-9, -14, 4, 0, -2, 27);
-        bGrad.addColorStop(0, 'rgba(255,255,255,0.68)');
-        bGrad.addColorStop(0.6, warn ? 'rgba(248,113,113,0.45)' : 'rgba(56,189,248,0.45)');
-        bGrad.addColorStop(1, warn ? 'rgba(220,38,38,0.72)' : 'rgba(2,132,199,0.7)');
+        bGrad.addColorStop(0, 'rgba(255,255,255,0.72)');
+        bGrad.addColorStop(0.6, warn ? 'rgba(248,113,113,0.48)' : 'rgba(56,189,248,0.46)');
+        bGrad.addColorStop(1, warn ? 'rgba(220,38,38,0.74)' : 'rgba(2,132,199,0.72)');
         ctx.fillStyle = bGrad;
         ctx.beginPath();
-        ctx.arc(0, -2, 25.5, 0, Math.PI * 2);
+        ctx.arc(0, -2, 26, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = warn ? '#ef4444' : '#0284c7';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.5;
         ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
         ctx.beginPath();
         ctx.ellipse(-9, -13, 6.5, 3.5, -0.6, 0, Math.PI * 2);
         ctx.fill();
@@ -643,7 +911,6 @@
       const ctx = this.ctx;
       const now = performance.now() / 1000;
 
-      // update particles
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
         p.x += p.vx * dt;
@@ -653,7 +920,6 @@
         if (p.life <= 0) this.particles.splice(i, 1);
       }
 
-      // screen shake decay
       this.shake = Math.max(0, this.shake - dt * 28);
       const sx = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
       const sy = this.shake > 0 ? (Math.random() - 0.5) * this.shake : 0;
@@ -662,7 +928,7 @@
       ctx.clearRect(0, 0, BOARD_W, BOARD_H);
       ctx.translate(sx, sy);
 
-      // 1. Pre-rendered Village 10 floor
+      // 1. Pre-rendered classic Village 10 floor
       ctx.drawImage(this.floorCanvas, 0, 0);
 
       if (!snapshot) {
@@ -670,12 +936,12 @@
         return;
       }
 
-      // 2. Ground items
+      // 2. Classic BnB power-up items
       for (const item of snapshot.items) {
         this.drawItem(ctx, item, now);
       }
 
-      // 3. Balloons
+      // 3. Water balloons
       for (const b of snapshot.balloons) {
         this.drawBalloon(ctx, b, now);
       }
@@ -685,7 +951,7 @@
         this.drawStream(ctx, s);
       }
 
-      // 5. Depth-sorted draw list (obstacles + players + bushes)
+      // 5. Depth-sorted obstacles & players
       const drawables = [];
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
@@ -716,19 +982,18 @@
         if (d.kind === 'tile') {
           const x = d.c * TILE_SIZE;
           const y = d.r * TILE_SIZE;
-          if (d.tile === TILE.HOUSE_RED) this.drawHouse(ctx, x, y, '#ef4444', '#991b1b', '#b45309');
-          else if (d.tile === TILE.HOUSE_YELLOW) this.drawHouse(ctx, x, y, '#f59e0b', '#b45309', '#0284c7');
-          else if (d.tile === TILE.HOUSE_BLUE) this.drawHouse(ctx, x, y, '#3b82f6', '#1e40af', '#dc2626');
+          if (d.tile === TILE.HOUSE_RED) this.drawHouse(ctx, x, y, '#ef4444', '#dc2626', '#7f1d1d', '#92400e');
+          else if (d.tile === TILE.HOUSE_YELLOW) this.drawHouse(ctx, x, y, '#facc15', '#eab308', '#854d0e', '#0369a1');
+          else if (d.tile === TILE.HOUSE_BLUE) this.drawHouse(ctx, x, y, '#3b82f6', '#2563eb', '#1e3a8a', '#b91c1c');
           else if (d.tile === TILE.TREE) this.drawTree(ctx, x, y);
-          else if (d.tile === TILE.BLOCK_ORANGE) this.drawBlock(ctx, x, y, '#fb923c', '#ea580c', '#9a3412');
-          else if (d.tile === TILE.BLOCK_RED) this.drawBlock(ctx, x, y, '#f87171', '#dc2626', '#7f1d1d');
+          else if (d.tile === TILE.BLOCK_ORANGE) this.drawBlock(ctx, x, y, '#fb923c', '#c2410c', '#9a3412', '#7c2d12');
+          else if (d.tile === TILE.BLOCK_RED) this.drawBlock(ctx, x, y, '#f87171', '#b91c1c', '#7f1d1d', '#450a0a');
           else if (d.tile === TILE.BOX) this.drawBox(ctx, x, y);
-          else if (d.tile === TILE.BUSH) this.drawBush(ctx, x, y, 0.92);
+          else if (d.tile === TILE.BUSH) this.drawBush(ctx, x, y, 0.94);
         } else {
           const p = d.p;
           const isYou = p.id === myId;
-          // If player is inside a bush, enemies see them subtly hidden; owner still sees clearly
-          if (p.inBush && !isYou) ctx.save(), (ctx.globalAlpha = 0.25);
+          if (p.inBush && !isYou) ctx.save(), (ctx.globalAlpha = 0.22);
           this.drawCharacterSprite(ctx, p.charId, p.x, p.y, {
             dir: p.dir,
             moving: p.moving,
@@ -739,7 +1004,6 @@
           });
           if (p.inBush && !isYou) ctx.restore();
 
-          // Name tag above head (hide enemy tag in bush)
           if (!p.inBush || isYou) {
             const ch = CHARACTER_MAP[p.charId] || CHARACTER_MAP.bazzi;
             ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
@@ -753,9 +1017,8 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(label, tagX, p.y - 36);
-            // tiny pointer dot
             ctx.fillStyle = ch.tagColor;
-            ctx.beginPath(); ctx.arc(p.x, p.y - 26, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(tagX, p.y - 26, 2.5, 0, Math.PI * 2); ctx.fill();
           }
         }
       }
