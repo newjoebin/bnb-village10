@@ -43,7 +43,7 @@
   const CHARACTERS = [
     {
       id: 'bazzi',
-      name: '藍寶',
+      name: '睏寶',
       en: 'Bazzi',
       primary: '#e53935',
       secondary: '#ffffff',
@@ -60,7 +60,7 @@
     },
     {
       id: 'dao',
-      name: '睏寶',
+      name: '藍寶',
       en: 'Dao',
       primary: '#2563eb',
       secondary: '#dbeafe',
